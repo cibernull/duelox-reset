@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restablecer contraseña · Duelox</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#0b0b17;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:420px;background:#14142b;border:1px solid #23234a;border-radius:18px;overflow:hidden}
+  .head{background:linear-gradient(135deg,#ff7a00,#ff2e4d);padding:32px;text-align:center}
+  .head h1{font-size:34px;font-weight:800;letter-spacing:3px}
+  .head p{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.9);margin-top:6px}
+  .body{padding:32px}
+  .body h2{font-size:20px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:#b9b9d6;margin:14px 0 6px}
+  input{width:100%;padding:14px;border-radius:10px;border:1px solid #2a2a52;background:#0e0e1f;color:#fff;font-size:15px}
+  input:focus{outline:none;border-color:#ff7a00}
+  button{width:100%;margin-top:22px;padding:15px;border:none;border-radius:30px;background:linear-gradient(135deg,#ff7a00,#ff2e4d);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{margin-top:16px;font-size:14px;line-height:1.5;text-align:center}
+  .err{color:#ff6b6b}.ok{color:#4ade80}
+  .hint{font-size:12px;color:#7a7a99;margin-top:8px;line-height:1.5}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head"><h1>DUELOX</h1><p>El primer puzzle online competitivo</p></div>
+  <div class="body">
+    <div id="loading"><h2>Restablecer contraseña</h2><p class="hint">Verificando el enlace…</p></div>
+    <div id="form" class="hidden">
+      <h2>Crea tu nueva contraseña</h2>
+      <label>Nueva contraseña</label>
+      <input id="p1" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+      <label>Repite la contraseña</label>
+      <input id="p2" type="password" autocomplete="new-password" placeholder="Repite la contraseña">
+      <p class="hint">Debe tener 8+ caracteres, una mayúscula, una minúscula y un número.</p>
+      <button id="btn">Guardar contraseña</button>
+      <div id="m" class="msg"></div>
+    </div>
+    <div id="done" class="hidden">
+      <h2 class="ok">Contraseña actualizada</h2>
+      <p class="hint">Tu contraseña se ha cambiado correctamente. Vuelve a Duelox e inicia sesión con la nueva.</p>
+    </div>
+    <div id="fail" class="hidden">
+      <h2>Enlace no válido</h2>
+      <p class="hint" id="failmsg">Este enlace de recuperación no es válido o ha caducado. Vuelve a solicitar el correo desde la app.</p>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const sb = createClient('https://durklvoxlsgkoiljkidn.supabase.co', 'sb_publishable_uEZyrgrdk6p0LighjpTiqg_qE39m-jR');
+const qp = new URLSearchParams(location.search);
+const token_hash = qp.get('token_hash');
+const type = qp.get('type') || 'recovery';
+const $ = (id) => document.getElementById(id);
+const show = (id) => ['loading','form','done','fail'].forEach((x) => $(x).classList.toggle('hidden', x !== id));
+
+(async () => {
+  if (!token_hash) { show('fail'); return; }
+  const { error } = await sb.auth.verifyOtp({ token_hash, type });
+  if (error) {
+    $('failmsg').textContent = 'Este enlace no es válido o ha caducado. Solicita uno nuevo desde la app de Duelox.';
+    show('fail'); return;
+  }
+  show('form');
+})();
+
+const strong = (p) => p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p);
+$('btn').addEventListener('click', async () => {
+  const p1 = $('p1').value, p2 = $('p2').value, m = $('m');
+  m.className = 'msg';
+  if (!strong(p1)) { m.classList.add('err'); m.textContent = 'La contraseña debe tener 8+ caracteres, mayúscula, minúscula y número.'; return; }
+  if (p1 !== p2) { m.classList.add('err'); m.textContent = 'Las contraseñas no coinciden.'; return; }
+  $('btn').disabled = true; m.textContent = 'Guardando…';
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  if (error) { $('btn').disabled = false; m.classList.add('err'); m.textContent = 'Error: ' + error.message; return; }
+  show('done');
+});
+</script>
+</body>
+</html>
