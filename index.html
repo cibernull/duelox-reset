@@ -8,9 +8,8 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#0b0b17;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
   .card{width:100%;max-width:420px;background:#14142b;border:1px solid #23234a;border-radius:18px;overflow:hidden}
-  .head{background:linear-gradient(135deg,#ff7a00,#ff2e4d);padding:32px;text-align:center}
-  .head h1{font-size:34px;font-weight:800;letter-spacing:3px}
-  .head p{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.9);margin-top:6px}
+  .hero{display:block;width:100%;background:linear-gradient(135deg,#ff7a00,#ff2e4d)}
+  .tagline{background:#0e0e1f;padding:11px;text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#ff7a00;font-weight:700}
   .body{padding:32px}
   .body h2{font-size:20px;margin-bottom:14px}
   label{display:block;font-size:13px;color:#b9b9d6;margin:14px 0 6px}
@@ -26,7 +25,8 @@
 </head>
 <body>
 <div class="card">
-  <div class="head"><h1>DUELOX</h1><p>El primer puzzle online competitivo</p></div>
+  <img class="hero" src="duelox-banner.jpg" alt="DUELOX — El primer puzzle online competitivo">
+  <div class="tagline">El primer puzzle online competitivo</div>
   <div class="body">
     <div id="loading"><h2>Restablecer contraseña</h2><p class="hint">Verificando el enlace…</p></div>
     <div id="form" class="hidden">
